@@ -35,11 +35,11 @@ include __DIR__ . '/includes/menubar.php';
     <h2 style="margin-bottom:16px;">&#127891; Developer</h2>
     <div class="about-row">
         <span class="about-label">Student Name</span>
-        <span>Your Name Here</span>          <!-- ← replace with your name   -->
+        <span>Nguyen Hung</span>          
     </div>
     <div class="about-row">
-        <span class="about-label">Student Number</span>
-        <span>S123456789</span>              <!-- ← replace with your ID     -->
+        <span class="about-label">Troy Student ID</span>
+        <span>1695200</span>              
     </div>
 </div>
 
