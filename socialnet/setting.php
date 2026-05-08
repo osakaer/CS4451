@@ -14,21 +14,23 @@ $success    = '';
 
 $pdo = get_db();
 
-// Load the current description
-$stmt = $pdo->prepare('SELECT description FROM account WHERE id = ?');
-$stmt->execute([$user['id']]);
-$row  = $stmt->fetch();
-$current_description = $row['description'] ?? '';
-
+// Handle the save FIRST, before reading from DB
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
 
-    $upd = $pdo->prepare('UPDATE account SET description = ? WHERE id = ?');
-    $upd->execute([$description, $user['id']]);
+    $upd = $pdo->prepare(
+        'UPDATE account SET description = ? WHERE id = ?'
+    );
+    $upd->execute([$description, (int)$user['id']]);
 
-    $current_description = $description;
     $success = 'Your profile description has been updated!';
 }
+
+// Always re-read from DB so the textarea shows the true saved value
+$stmt = $pdo->prepare('SELECT description FROM account WHERE id = ?');
+$stmt->execute([(int)$user['id']]);
+$row  = $stmt->fetch();
+$current_description = $row['description'] ?? '';
 
 include __DIR__ . '/includes/menubar.php';
 ?>

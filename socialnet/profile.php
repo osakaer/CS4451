@@ -2,27 +2,27 @@
 // socialnet/profile.php  →  deployed to /var/www/html/socialnet/profile.php
 // URL: /socialnet/profile.php          (own profile)
 //      /socialnet/profile.php?owner=X  (another user's profile)
-
+ 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-
+ 
 session_start();
 require_login();
-
+ 
 $me  = current_user();
 $pdo = get_db();
-
+ 
 // ------------------------------------------------------------------
 // Determine the profile owner
 // ------------------------------------------------------------------
 $owner_username = trim($_GET['owner'] ?? '');
-
+ 
 if ($owner_username === '' || $owner_username === $me['username']) {
     // Own profile
     $stmt = $pdo->prepare(
         'SELECT id, username, fullname, description FROM account WHERE id = ?'
     );
-    $stmt->execute([$me['id']]);
+    $stmt->execute([(int)$me['id']]);
 } else {
     // Another user's profile
     $stmt = $pdo->prepare(
@@ -30,9 +30,9 @@ if ($owner_username === '' || $owner_username === $me['username']) {
     );
     $stmt->execute([$owner_username]);
 }
-
+ 
 $owner = $stmt->fetch();
-
+ 
 // ------------------------------------------------------------------
 // If no user found, show an error page
 // ------------------------------------------------------------------
@@ -43,14 +43,14 @@ if (!$owner) {
     include __DIR__ . '/includes/footer.php';
     exit;
 }
-
+ 
 $is_own_profile = ((int)$owner['id'] === (int)$me['id']);
 // NOTE: $page_title must be a plain (un-escaped) string; menubar.php handles escaping.
 $page_title = $owner['fullname'] . "'s Profile";
-
+ 
 include __DIR__ . '/includes/menubar.php';
 ?>
-
+ 
 <div class="card">
     <?php if ($is_own_profile): ?>
         <p style="display:inline-block;background:#e8f0fe;color:#1877f2;
@@ -59,21 +59,21 @@ include __DIR__ . '/includes/menubar.php';
             &#10003; Your Profile
         </p>
     <?php endif; ?>
-
+ 
     <div class="profile-header">
         <div class="profile-avatar">
-            <?= htmlspecialchars(mb_strtoupper(mb_substr($owner['fullname'], 0, 1))) ?>
+            <?= htmlspecialchars(strtoupper(substr($owner['fullname'], 0, 1))) ?>
         </div>
         <div class="profile-info">
             <h2><?= htmlspecialchars($owner['fullname']) ?></h2>
             <div class="handle">@<?= htmlspecialchars($owner['username']) ?></div>
         </div>
     </div>
-
+ 
     <hr style="border:none;border-top:1px solid #f0f0f0;margin:0 0 18px;">
-
+ 
     <h2 style="font-size:1rem;color:#555;margin-bottom:10px;">&#128221; About</h2>
-
+ 
     <?php if (!empty($owner['description'])): ?>
         <p class="profile-description"><?= htmlspecialchars($owner['description']) ?></p>
     <?php elseif ($is_own_profile): ?>
@@ -85,5 +85,6 @@ include __DIR__ . '/includes/menubar.php';
         <p class="empty-desc">This user hasn't written a description yet.</p>
     <?php endif; ?>
 </div>
-
+ 
 <?php include __DIR__ . '/includes/footer.php'; ?>
+
