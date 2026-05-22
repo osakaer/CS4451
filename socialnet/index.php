@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
  
 session_start();
+$csrf = ensure_csrf_token();
 require_login();   // redirects to signin.php if not logged in
  
 $user       = current_user();
@@ -61,7 +62,8 @@ include __DIR__ . '/includes/menubar.php';
                     <div class="user-meta">@<?= htmlspecialchars($u['username']) ?></div>
                 </div>
                 <a href="/socialnet/profile.php?owner=<?= urlencode($u['username']) ?>"
-                   style="display:inline-block;padding:6px 16px;background:#1877f2;color:#fff;
+                 "/socialnet/profile.php?owner=<?= urlencode($u['username']) ?>&csrf=<?= $csrf ?>"
+			  style="display:inline-block;padding:6px 16px;background:#1877f2;color:#fff;
                           border-radius:6px;text-decoration:none;font-size:.85rem;font-weight:600;
                           white-space:nowrap;">
                     View Profile

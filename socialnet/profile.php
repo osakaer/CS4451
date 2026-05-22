@@ -16,21 +16,33 @@ $pdo = get_db();
 // Determine the profile owner
 // ------------------------------------------------------------------
 $owner_username = trim($_GET['owner'] ?? '');
- 
+
 if ($owner_username === '' || $owner_username === $me['username']) {
-    // Own profile
-    $result = $pdo->query(
-        "SELECt id, username, fullname, description FROM account WHERE username = '$owner_username'"
+    // Own profile — no CSRF check needed, query by session user ID
+    $stmt = $pdo->prepare(
+        'SELECT id, username, fullname, description FROM account WHERE id = ?'
     );
-    $owner = $result->fetch();
+    $stmt->execute([(int)$me['id']]);
+
 } else {
-    // Another user's profile
+    // Another user's profile — validate CSRF token first
+    $token = $_GET['csrf'] ?? '';
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        http_response_code(403);
+        $page_title = 'Forbidden';
+        include __DIR__ . '/includes/menubar.php';
+        echo '<div class="card"><div class="alert alert-error">Forbidden: invalid CSRF token.</div></div>';
+        include __DIR__ . '/includes/footer.php';
+        exit;
+    }
+
+    // Token valid — query for the target user
     $stmt = $pdo->prepare(
         'SELECT id, username, fullname, description FROM account WHERE username = ?'
     );
     $stmt->execute([$owner_username]);
 }
- 
+
 $owner = $stmt->fetch();
  
 // ------------------------------------------------------------------
