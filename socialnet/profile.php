@@ -75,7 +75,7 @@ include __DIR__ . '/includes/menubar.php';
     <h2 style="font-size:1rem;color:#555;margin-bottom:10px;">&#128221; About</h2>
  
     <?php if (!empty($owner['description'])): ?>
-        <p class="profile-description"><?=$owner['description'] ?></p>
+	<p class="profile-description"><?= htmlspecialchars($owner['description']) ?></p>
     <?php elseif ($is_own_profile): ?>
         <p class="empty-desc">
             You haven't written a description yet.
