@@ -25,10 +25,20 @@ if ($owner_username === '' || $owner_username === $me['username']) {
     $owner = $result->fetch();
 } else {
     // Another user's profile
+    } else {
+    if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $owner_username)) {
+        http_response_code(400);
+        $page_title = 'Bad Request';
+        include __DIR__ . '/includes/menubar.php';
+        echo '<div class="card"><div class="alert alert-error">Invalid username.</div></div>';
+        include __DIR__ . '/includes/footer.php';
+        exit;
+    }
     $stmt = $pdo->prepare(
         'SELECT id, username, fullname, description FROM account WHERE username = ?'
     );
     $stmt->execute([$owner_username]);
+}
 }
  
 $owner = $stmt->fetch();
