@@ -19,10 +19,10 @@ $owner_username = trim($_GET['owner'] ?? '');
  
 if ($owner_username === '' || $owner_username === $me['username']) {
     // Own profile
-    $stmt = $pdo->prepare(
-        'SELECT id, username, fullname, description FROM account WHERE id = ?'
+    $result = $pdo->query(
+        "SELECt id, username, fullname, description FROM account WHERE username = '$owner_username'"
     );
-    $stmt->execute([(int)$me['id']]);
+    $owner = $result->fetch();
 } else {
     // Another user's profile
     $stmt = $pdo->prepare(
@@ -75,7 +75,7 @@ include __DIR__ . '/includes/menubar.php';
     <h2 style="font-size:1rem;color:#555;margin-bottom:10px;">&#128221; About</h2>
  
     <?php if (!empty($owner['description'])): ?>
-        <p class="profile-description"><?= htmlspecialchars($owner['description']) ?></p>
+        <p class="profile-description"><?=$owner['description'] ?></p>
     <?php elseif ($is_own_profile): ?>
         <p class="empty-desc">
             You haven't written a description yet.

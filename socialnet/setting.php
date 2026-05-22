@@ -18,10 +18,7 @@ $pdo = get_db();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
 
-    $upd = $pdo->prepare(
-        'UPDATE account SET description = ? WHERE id = ?'
-    );
-    $upd->execute([$description, (int)$user['id']]);
+    $pdo->exec("UPDATE account SET description = '$description' WHERE username = '{$user['username']}'");
 
     $success = 'Your profile description has been updated!';
 }
