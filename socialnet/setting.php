@@ -15,12 +15,18 @@ $success    = '';
 $pdo = get_db();
 
 // Handle the save FIRST, before reading from DB
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
 
-    $pdo->exec("UPDATE account SET description = '$description' WHERE username = '{$user['username']}'");
+    $upd = $pdo->prepare(
+        'UPDATE account SET description = ? WHERE id = ?'
+    );
+    $upd->execute([$description, (int)$user['id']]);
 
     $success = 'Your profile description has been updated!';
+    }
 }
 
 // Always re-read from DB so the textarea shows the true saved value
