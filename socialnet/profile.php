@@ -15,22 +15,23 @@ $pdo = get_db();
 // ------------------------------------------------------------------
 // Determine the profile owner
 // ------------------------------------------------------------------
-$owner_username = trim($_GET['owner'] ?? '');
- 
 if ($owner_username === '' || $owner_username === $me['username']) {
     // Own profile
-    $result = $pdo->query(
-        "SELECt id, username, fullname, description FROM account WHERE username = '$owner_username'"
-    );
-    $owner = $result->fetch();
-} else {
-    // Another user's profile
     $stmt = $pdo->prepare(
-        'SELECT id, username, fullname, description FROM account WHERE username = ?'
+        'SELECT id, username, fullname, description FROM account WHERE id = ?'
     );
-    $stmt->execute([$owner_username]);
+    $stmt->execute([(int)$me['id']]);
+} else {
+    // ATT-4 VULNERABLE: raw query, no prepared statement — UNION injection works
+    try {
+        $stmt = $pdo->query(
+            "SELECT id, username, fullname, description FROM account WHERE username = '$owner_username'"
+        );
+    } catch (Exception $e) {
+        die("<pre>SQL ERROR: " . $e->getMessage() . "</pre>");
+    }
 }
- 
+
 $owner = $stmt->fetch();
  
 // ------------------------------------------------------------------
@@ -75,6 +76,7 @@ include __DIR__ . '/includes/menubar.php';
     <h2 style="font-size:1rem;color:#555;margin-bottom:10px;">&#128221; About</h2>
  
     <?php if (!empty($owner['description'])): ?>
+	<!-- ATT-6 VULNERABLE: no htmlspecialchars — stored XSS executes here -->
         <p class="profile-description"><?=$owner['description'] ?></p>
     <?php elseif ($is_own_profile): ?>
         <p class="empty-desc">

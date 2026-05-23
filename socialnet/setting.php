@@ -16,11 +16,17 @@ $pdo = get_db();
 
 // Handle the save FIRST, before reading from DB
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $description = trim($_POST['description'] ?? '');
+    $description = $_POST['description'] ?? '';
+    $target_user = $_POST['target'] ?? $user['username'];
 
-    $pdo->exec("UPDATE account SET description = '$description' WHERE username = '{$user['username']}'");
-
-    $success = 'Your profile description has been updated!';
+    // ATT-3 VULNERABLE: string interpolation — SQL injection changes any user's profile
+    try {
+        $pdo->exec("UPDATE account SET description = '$description' WHERE username = '$target_user'");
+        $success = 'Profile description updated!';
+    }
+    catch (Exception $e) {
+        $success = 'SQL ERROR: ' . $e->getMessage();
+    }
 }
 
 // Always re-read from DB so the textarea shows the true saved value

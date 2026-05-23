@@ -22,13 +22,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = 'Please enter your username and password.';
     } else {
-        $pdo  = get_db();
-        $result = $pdo->query("SELECT id, username. fullname FROM account WHERE username = '$username' AND password = '$password'");
-	$user = $result->fetch(); 
+	$pdo = get_db();
+
+        // ATT-5 VULNERABLE: raw query, no prepared statement
+        try {
+            $result = $pdo->query(
+                "SELECT id, username, fullname FROM account WHERE username = '$username'"
+            );
+            $user = $result->fetch();
+        } catch (Exception $e) {
+            die("<pre>SQL ERROR: " . $e->getMessage() . "</pre>");
+        }
 
         if ($user) {
+            // ATT-7 VULNERABLE: no session_regenerate_id() — session fixation possible
             $_SESSION['user_id']  = $user['id'];
-            $_SESSIWON['username'] = $user['username'];
+            $_SESSION['username'] = $user['username'];
             $_SESSION['fullname'] = $user['fullname'];
             header('Location: /socialnet/index.php');
             exit;
